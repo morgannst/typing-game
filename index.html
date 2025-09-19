@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Game - โรงพยาบาลสัตว์สุราษฏร์ธานี</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Styling */
+        :root {
+            --primary-color: #4A90E2; /* Bright Blue */
+            --secondary-color: #F5A623; /* Orange */
+            --background-color: #F4F7F9; /* Light Gray-Blue */
+            --text-color: #333;
+            --correct-color: #50E3C2; /* Teal */
+            --incorrect-color: #D0021B; /* Red */
+            --font-en: 'Poppins', sans-serif;
+            --font-th: 'Sarabun', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-th), var(--font-en);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Main Game Wrapper */
+        .wrapper {
+            background-color: white;
+            padding: 2rem 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: #777;
+            margin-bottom: 2rem;
+        }
+
+        /* Name Input & Mode Selection */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .name-input {
+            width: 70%;
+            max-width: 400px;
+            padding: 0.8rem 1rem;
+            font-size: 1.2rem;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            font-family: inherit;
+        }
+        
+        .mode-selection {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .mode-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .mode-btn:hover {
+            background: #357ABD;
+            transform: translateY(-3px);
+        }
+
+        /* Game Content Area */
+        .game-content {
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 2rem;
+        }
+
+        .word-display {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            color: var(--text-color);
+            user-select: none; /* Prevents text selection */
+        }
+
+        .typing-input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 3px solid #ccc;
+            border-radius: 10px;
+            outline: none;
+            font-family: inherit;
+            transition: border-color 0.2s ease;
+        }
+
+        .typing-input.correct {
+            border-color: var(--correct-color);
+        }
+
+        .typing-input.incorrect {
+            border-color: var(--incorrect-color);
+        }
+
+        /* Stats Display */
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 2rem;
+            list-style: none;
+            padding: 0;
+        }
+
+        .stats-container li {
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        .stats-container li span {
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+            font-size: 2rem;
+        }
+        
+        /* High Score Display */
+        .high-score-display {
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            color: #555;
+        }
+
+        .high-score-display span {
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+        /* Results Screen */
+        .results-screen {
+            text-align: center;
+        }
+        
+        .results-screen h2 {
+            color: var(--primary-color);
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .results-stats div {
+            background-color: #f9f9f9;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            border: 1px solid #eee;
+        }
+        
+        .results-stats h3 {
+            margin: 0 0 0.5rem 0;
+            color: #777;
+            font-size: 1rem;
+        }
+
+        .results-stats p {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        /* Leaderboard */
+        #leaderboard {
+            margin-top: 2.5rem;
+            text-align: left;
+        }
+
+        #leaderboard h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--secondary-color);
+        }
+        
+        #score-list {
+            list-style: none;
+            padding: 0;
+            max-width: 500px;
+            margin: auto;
+        }
+
+        #score-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            background-color: #f9f9f9;
+            font-size: 1.1rem;
+        }
+        
+        #score-list li:nth-child(odd) {
+            background-color: #f0f4f8;
+        }
+        
+        #score-list .player-name {
+            font-weight: 600;
+        }
+        
+        #score-list .player-score {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 2rem;
+            font-size: 1rem;
+            color: #888;
+        }
+        
+        /* Utility Class */
+        .hidden {
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <!-- Name Input Screen -->
+        <div id="name-screen">
+            <h1>Typing Game</h1>
+            <p>กรุณาใส่ชื่อของคุณเพื่อเริ่มเล่น</p>
+            <div class="input-group">
+                <input type="text" id="player-name-input" class="name-input" placeholder="Your Name...">
+            </div>
+            <button id="submit-name-btn" class="mode-btn">ยืนยันชื่อ</button>
+        </div>
+
+        <!-- Mode Selection Screen -->
+        <div id="start-screen" class="hidden">
+            <h1 id="welcome-message">Welcome!</h1>
+            <p>เลือกโหมดเพื่อเริ่มเกม / Select a mode to start</p>
+            <div class="mode-selection">
+                <button id="race-mode-btn" class="mode-btn">Race Mode (โหมดแข่ง)</button>
+                <button id="practice-mode-btn" class="mode-btn">Practice Mode (โหมดฝึก)</button>
+            </div>
+            <div class="high-score-display">
+                สถิติสูงสุด (High Score): <span id="high-score">0</span>
+            </div>
+        </div>
+
+        <!-- Main Game Area -->
+        <div id="game-area" class="hidden">
+            <div class="game-content">
+                <div class="word-display" id="word-display">สวัสดี</div>
+                <input type="text" class="typing-input" id="typing-input" placeholder="พิมพ์คำที่เห็นแล้วกด Spacebar..." autofocus autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                <ul class="stats-container">
+                    <li>
+                        คะแนน (Score)
+                        <span id="score">0</span>
+                    </li>
+                    <li id="time-stat">
+                        เวลา (Time)
+                        <span id="time">60</span>
+                    </li>
+                    <li>
+                        WPM
+                        <span id="wpm">0</span>
+                    </li>
+                </ul>
+            </div>
+            <button id="reset-btn" class="mode-btn hidden" style="margin-top: 20px;">เริ่มใหม่ (Restart)</button>
+        </div>
+        
+        <!-- Results Screen -->
+        <div id="results-screen" class="results-screen hidden">
+            <h2>Game Over!</h2>
+            <div class="results-stats">
+                <div>
+                    <h3>WPM</h3>
+                    <p id="final-wpm">0</p>
+                </div>
+                <div>
+                    <h3>Accuracy (ความแม่นยำ)</h3>
+                    <p id="final-accuracy">0%</p>
+                </div>
+                <div>
+                    <h3>Score (คะแนน)</h3>
+                    <p id="final-score">0</p>
+                </div>
+            </div>
+            <button id="back-to-menu-btn" class="mode-btn">Back to Menu</button>
+            
+            <div id="leaderboard">
+                <h2>ตารางคะแนน (Leaderboard)</h2>
+                <ol id="score-list"></ol>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>จัดทำโดย โรงพยาบาลสัตว์สุราษฏร์ธานี</p>
+    </footer>
+
+    <script>
+        // --- DOM Elements ---
+        const nameScreen = document.getElementById('name-screen');
+        const playerNameInput = document.getElementById('player-name-input');
+        const submitNameBtn = document.getElementById('submit-name-btn');
+
+        const startScreen = document.getElementById('start-screen');
+        const welcomeMessage = document.getElementById('welcome-message');
+        const gameArea = document.getElementById('game-area');
+        const resultsScreen = document.getElementById('results-screen');
+        const raceModeBtn = document.getElementById('race-mode-btn');
+        const practiceModeBtn = document.getElementById('practice-mode-btn');
+        const wordDisplay = document.getElementById('word-display');
+        const typingInput = document.getElementById('typing-input');
+        const scoreDisplay = document.getElementById('score');
+        const timeDisplay = document.getElementById('time');
+        const wpmDisplay = document.getElementById('wpm');
+        const timeStat = document.getElementById('time-stat');
+        const resetBtn = document.getElementById('reset-btn');
+        const backToMenuBtn = document.getElementById('back-to-menu-btn');
+        const highScoreDisplay = document.getElementById('high-score');
+        
+        // --- Final Results & Leaderboard Elements ---
+        const finalWpm = document.getElementById('final-wpm');
+        const finalAccuracy = document.getElementById('final-accuracy');
+        const finalScore = document.getElementById('final-score');
+        const scoreList = document.getElementById('score-list');
+        
+        // --- Word Lists ---
+        const thaiWords = ['สวัสดี', 'โรงพยาบาล', 'สัตว์เลี้ยง', 'คุณหมอ', 'น่ารัก', 'ขอบคุณ', 'พัฒนา', 'โปรแกรม', 'ภาษาไทย', 'คอมพิวเตอร์'];
+        const englishWords = ['hello', 'hospital', 'animal', 'doctor', 'cute', 'thanks', 'develop', 'program', 'language', 'computer'];
+        const words = [...thaiWords, ...englishWords];
+
+        // --- Game State Variables ---
+        let playerName = '';
+        let score = 0;
+        let time = 60;
+        let timer;
+        let gameMode = ''; // 'race' or 'practice'
+        let currentWord = '';
+        let isGameStarted = false;
+        let totalWordsTyped = 0;
+        let correctWords = 0;
+        let totalCharsTyped = 0;
+        let startTime;
+
+        // --- Event Listeners ---
+        submitNameBtn.addEventListener('click', setPlayerName);
+        raceModeBtn.addEventListener('click', () => startGame('race'));
+        practiceModeBtn.addEventListener('click', () => startGame('practice'));
+        typingInput.addEventListener('input', handleTyping);
+        typingInput.addEventListener('keyup', handleKeyPress);
+        resetBtn.addEventListener('click', resetGame);
+        backToMenuBtn.addEventListener('click', showStartScreen);
+        
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            showNameScreen();
+        });
+        
+        function showNameScreen() {
+            nameScreen.classList.remove('hidden');
+            startScreen.classList.add('hidden');
+            gameArea.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            playerNameInput.focus();
+        }
+
+        function setPlayerName() {
+            const name = playerNameInput.value.trim();
+            if (name) {
+                playerName = name;
+                showStartScreen();
+            } else {
+                alert('กรุณาใส่ชื่อของคุณ');
+            }
+        }
+        
+        function showStartScreen() {
+            welcomeMessage.textContent = `Welcome, ${playerName}!`;
+            loadHighScore();
+            nameScreen.classList.add('hidden');
+            gameArea.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+        // --- Core Functions ---
+        
+        function startGame(mode) {
+            gameMode = mode;
+            startScreen.classList.add('hidden');
+            gameArea.classList.remove('hidden');
+            
+            resetGame();
+
+            if (mode === 'practice') {
+                timeStat.classList.add('hidden');
+                resetBtn.classList.remove('hidden');
+            } else { // race mode
+                timeStat.classList.remove('hidden');
+                resetBtn.classList.add('hidden');
+            }
+            
+            typingInput.focus();
+        }
+
+        function resetGame() {
+            score = 0;
+            time = 60;
+            isGameStarted = false;
+            totalWordsTyped = 0;
+            correctWords = 0;
+            totalCharsTyped = 0;
+            
+            scoreDisplay.textContent = score;
+            timeDisplay.textContent = time;
+            wpmDisplay.textContent = 0;
+            typingInput.value = '';
+            typingInput.className = 'typing-input';
+
+            clearInterval(timer);
+            setNewWord();
+        }
+
+        function setNewWord() {
+            const randomIndex = Math.floor(Math.random() * words.length);
+            currentWord = words[randomIndex];
+            wordDisplay.textContent = currentWord;
+        }
+
+        function handleTyping() {
+            if (!isGameStarted && gameMode === 'race' && typingInput.value.length > 0) {
+                isGameStarted = true;
+                startTime = new Date();
+                timer = setInterval(updateTimer, 1000);
+            }
+            
+            const typedText = typingInput.value.trim();
+            if (currentWord.startsWith(typedText)) {
+                typingInput.classList.remove('incorrect');
+                typingInput.classList.add('correct');
+            } else {
+                typingInput.classList.remove('correct');
+                typingInput.classList.add('incorrect');
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                checkWord();
+            }
+        }
+
+        function checkWord() {
+            const typedWord = typingInput.value.trim();
+            if (typedWord === '') return;
+            totalWordsTyped++;
+            if (typedWord === currentWord) {
+                score++;
+                correctWords++;
+                totalCharsTyped += currentWord.length;
+            }
+            scoreDisplay.textContent = score;
+            typingInput.value = '';
+            typingInput.className = 'typing-input';
+            setNewWord();
+            if(isGameStarted) {
+                updateWPM();
+            }
+        }
+
+        function updateTimer() {
+            time--;
+            timeDisplay.textContent = time;
+            updateWPM();
+            if (time === 0) {
+                endGame();
+            }
+        }
+
+        function updateWPM() {
+            if (!isGameStarted || totalCharsTyped === 0) return;
+            const timeElapsedInMinutes = (new Date() - startTime) / 60000;
+            const wpm = Math.round((totalCharsTyped / 5) / timeElapsedInMinutes);
+            wpmDisplay.textContent = wpm > 0 ? wpm : 0;
+        }
+
+        function endGame() {
+            clearInterval(timer);
+            gameArea.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            const timeElapsed = (60 - time) / 60;
+            const finalWPMValue = timeElapsed > 0 ? Math.round((totalCharsTyped / 5) / timeElapsed) : 0;
+            const accuracy = totalWordsTyped > 0 ? Math.round((correctWords / totalWordsTyped) * 100) : 0;
+
+            finalWpm.textContent = finalWPMValue;
+            finalAccuracy.textContent = `${accuracy}%`;
+            finalScore.textContent = score;
+            
+            const currentScoreData = {
+                name: playerName,
+                score: score,
+                wpm: finalWPMValue,
+                accuracy: accuracy,
+                date: new Date().toISOString()
+            };
+
+            saveAndDisplayScores(currentScoreData);
+            saveHighScoreToGoogleSheet(currentScoreData);
+        }
+        
+        function loadHighScore() {
+            const scores = JSON.parse(localStorage.getItem('typingGameScores')) || [];
+            if (scores.length > 0) {
+                highScoreDisplay.textContent = scores[0].score; // Highest score is always the first one
+            } else {
+                highScoreDisplay.textContent = 0;
+            }
+        }
+        
+        function saveAndDisplayScores(newScoreData) {
+            const scores = JSON.parse(localStorage.getItem('typingGameScores')) || [];
+            scores.unshift(newScoreData); // Add new score to the beginning of the array
+            const latest10Scores = scores.slice(0, 10); // Keep only the 10 most recent
+            localStorage.setItem('typingGameScores', JSON.stringify(latest10Scores));
+
+            // Display on leaderboard
+            scoreList.innerHTML = '';
+            if(latest10Scores.length === 0){
+                scoreList.innerHTML = '<li>ยังไม่มีข้อมูลคะแนน</li>'
+            } else {
+                 latest10Scores.forEach((s, index) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <span>#${index + 1}</span>
+                        <span class="player-name">${s.name}</span>
+                        <span class="player-score">${s.score} Points</span>
+                    `;
+                    scoreList.appendChild(li);
+                });
+            }
+        }
+        
+        function saveHighScoreToGoogleSheet(data) {
+            const googleSheetWebAppUrl = 'https://script.google.com/macros/s/AKfycbzfQYOxqFcn8tZbzYTQCbRXzP6qbpju6TMl6WjpGPcW4oCOeXm8hR_MWxVJbvUKwaOl7Q/exec';
+            if (googleSheetWebAppUrl === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE') {
+                console.warn('Google Sheet URL not set. Data not saved.');
+                return;
+            }
+            fetch(googleSheetWebAppUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+            })
+            .then(() => console.log('Successfully saved score to Google Sheet.'))
+            .catch(error => console.error('Error saving score:', error));
+        }
+
+    </script>
+</body>
+</html>
+
